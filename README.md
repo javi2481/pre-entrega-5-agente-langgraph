@@ -40,7 +40,7 @@ En las pre-entregas anteriores armamos [un cliente async de LLMs](https://github
 
 ## El proyecto en una imagen
 
-Una conversación real (escenario 4), con la memoria en juego en cada turno:
+Una conversación real (escenario 4), con la memoria en juego en cada turno. Las respuestas son textuales (los `**` son el Markdown que devolvió el modelo); los JSON de las herramientas están abreviados con `...`:
 
 ```text
 Usuario: "¿Cuál fue el último pedido de García?"
@@ -51,12 +51,12 @@ Respuesta: "Hay dos clientes con el apellido García: Carlos García y Marta Gar
 Usuario: "Carlos"
 → El agente decide usar la herramienta: buscar_pedidos(cliente_id=103)
 → La herramienta devuelve: {..., "pedidos": 3, "cancelados": 1, "ultimo_pedido_id": 1008, ...}
-Respuesta: "El último pedido de Carlos García fue el pedido ID 1008, realizado el 25 de noviembre de 2026, pero está cancelado y tuvo un total de $15.000."
+Respuesta: "El último pedido de Carlos García fue el **pedido ID 1008**, realizado el **25 de noviembre de 2026**, pero está **cancelado** y tuvo un total de **$15.000**."
 
 Usuario: "¿Y el anterior?"
 → El agente decide usar la herramienta: detalle_pedido(pedido_id=1004)
 → La herramienta devuelve: {"id": 1004, ..., "items": [{"producto": "Monitor 24 pulgadas", ...}], "total": 95000}
-Respuesta: "El pedido anterior (ID 1004) de Carlos García fue realizado el 12 de octubre de 2026, estaba entregado y consistió en 1 Monitor de 24 pulgadas con un total de $95.000."
+Respuesta: "El pedido anterior (ID **1004**) de Carlos García fue realizado el **12 de octubre de 2026**, estaba **entregado** y consistió en **1 Monitor de 24 pulgadas** con un total de **$95.000**."
 ```
 
 "Carlos" solo tiene sentido si el agente recuerda que estábamos hablando de los García, y "¿Y el anterior?" solo tiene sentido si recuerda la lista de pedidos de Carlos. Ninguna de las dos preguntas repite el contexto: lo pone la memoria.
@@ -186,7 +186,7 @@ Con el mismo `thread_id` sabe de quién hablamos; con otro, no mezcla las conver
 | [04 Ambigüedad y memoria](traces/04_ambiguedad_y_memoria_turno1.log) (3 turnos) | Pide aclaración entre dos García y sigue la conversación | 3 | 4413 / 171 |
 | [05 Ejemplo de la consigna](traces/05_ejemplo_consigna_turno1.log) (2 turnos) | 3 pedidos, $14.500, y "¿Y el último?" | 2 | 2856 / 129 |
 
-El escenario 3 es el ciclo de retorno de la consigna:
+El escenario 3 es el ciclo de retorno de la consigna (copia textual de [traces/03_error_y_reintento.log](traces/03_error_y_reintento.log), con el último JSON abreviado):
 
 ```text
 Usuario: "Pasame los pedidos del cliente 999, creo que se llama Juan Pérez."
@@ -196,7 +196,14 @@ Usuario: "Pasame los pedidos del cliente 999, creo que se llama Juan Pérez."
 → La herramienta devuelve: {"clientes": [{"id": 101, "nombre": "Juan Pérez"}]}
 → El agente decide usar la herramienta: buscar_pedidos(cliente_id=101)
 → La herramienta devuelve: {"cliente_id": 101, "cliente": "Juan Pérez", "pedidos": 1, "cancelados": 0, "total": 7600, ...}
-Respuesta: "Juan Pérez tiene un pedido: ID 1001, 15 de agosto de 2026, entregado, $7.600."
+Respuesta: "Juan Pérez tiene un pedido:
+
+- **ID:** 1001
+- **Fecha:** 15 de agosto de 2026
+- **Estado:** Entregado
+- **Total:** $7.600
+
+No hay pedidos cancelados. Si necesitas más información, házmelo saber."
 ```
 
 ## 1. Las herramientas
@@ -261,6 +268,8 @@ graph TD;
 | `tools_condition` | si el último mensaje tiene `tool_calls`, va a `tools`; si no, termina. No hay `if/else` nuestro: decide el modelo |
 | `tools` | `ToolNode` ejecuta las tools pedidas y agrega el resultado como `ToolMessage`. Si el LLM manda argumentos inválidos, devuelve el error como mensaje en vez de cortar |
 | `tools → agent` | la arista que cierra el ciclo ReAct |
+
+**¿Por qué `add_messages` y no `operator.add`?** La guía de la consigna menciona `operator.add` como reducer de la lista de mensajes. Los dos agregan los mensajes nuevos al final, pero `operator.add` los suma a ciegas: si un mensaje con el mismo id vuelve a llegar (por ejemplo, al reanudar una conversación desde el checkpointer), queda duplicado. `add_messages` compara por id y reemplaza en lugar de duplicar. Por eso es el reducer que trae `MessagesState`, y el que usamos al heredar de él.
 
 **Límite de pasos.** Cada pregunta corre con `recursion_limit = 10`. Si el modelo pidiera tools sin parar, LangGraph corta con `GraphRecursionError` y `main.py` muestra un error claro en lugar de gastar API sin fin.
 
