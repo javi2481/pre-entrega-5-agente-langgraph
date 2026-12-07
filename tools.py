@@ -77,7 +77,8 @@ def buscar_pedidos(cliente_id: int) -> str:
     lista de pedidos (id, fecha, estado y total), del mas reciente al mas antiguo.
 
     Usala para preguntas sobre cuantos pedidos hizo un cliente, cuanto gasto en total o
-    cual fue su ultimo pedido (campo "ultimo_pedido_id"). No incluye los productos: para
+    cual fue su ultimo pedido (campo "ultimo_pedido_id"). El total NO suma los pedidos
+    cancelados; si "cancelados" es mayor a 0, aclaraselo al usuario. No incluye los productos: para
     eso usa detalle_pedido con el id del pedido.
     """
     conn = conectar()
@@ -100,11 +101,13 @@ def buscar_pedidos(cliente_id: int) -> str:
     conn.close()
 
     lista = [dict(fila) for fila in filas]
+    cancelados = [pedido for pedido in lista if pedido["estado"] == "cancelado"]
     resultado = {
         "cliente_id": cliente_id,
         "cliente": cliente["nombre"],
         "pedidos": len(lista),
-        "total": sum(pedido["total"] for pedido in lista),
+        "cancelados": len(cancelados),
+        "total": sum(pedido["total"] for pedido in lista) - sum(pedido["total"] for pedido in cancelados),
         "ultimo_pedido_id": lista[0]["id"] if lista else None,
         "lista": lista,
     }

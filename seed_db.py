@@ -9,6 +9,8 @@ Se puede correr las veces que se quiera: borra y vuelve a cargar todo.
 Los datos estan pensados para la demo de la consigna:
 - Ana Lopez (102) tiene 3 pedidos por $14.500, el ejemplo de la consigna.
 - Hay dos clientes "Garcia" (103 y 104), para que el agente tenga que pedir aclaracion.
+- Carlos Garcia (103) tiene 3 pedidos y el ultimo esta cancelado: el agente tiene que
+  aclarar que no suma al total, y con memoria se puede seguir con "¿y el anterior?".
 - Lucia Fernandez (105) no tiene pedidos.
 """
 
@@ -59,6 +61,8 @@ PEDIDOS = [
     (1004, 103, "2026-10-12", "entregado"),
     (1005, 102, "2026-10-05", "entregado"),
     (1006, 104, "2026-11-02", "pendiente"),
+    (1007, 103, "2026-07-03", "entregado"),
+    (1008, 103, "2026-11-25", "cancelado"),
 ]
 
 ITEMS = [
@@ -73,6 +77,8 @@ ITEMS = [
     (1005, "Hub USB", 1, 1900),
     (1006, "Webcam HD", 1, 12000),
     (1006, "Micrófono USB", 1, 18000),
+    (1007, "Silla ergonómica", 1, 45000),
+    (1008, "Parlante bluetooth", 1, 15000),
 ]
 
 

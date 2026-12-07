@@ -86,6 +86,22 @@ async def test_buscar_pedidos_de_cliente_sin_pedidos_da_cero(db_path):
     assert result["ultimo_pedido_id"] is None
 
 
+async def test_el_total_no_suma_los_pedidos_cancelados(db_path):
+    result = json.loads(await call(buscar_pedidos, cliente_id=103))
+
+    assert result["pedidos"] == 3  # la cantidad cuenta todos, tambien el cancelado
+    assert result["cancelados"] == 1
+    no_cancelados = [p["total"] for p in result["lista"] if p["estado"] != "cancelado"]
+    assert result["total"] == sum(no_cancelados)
+
+
+async def test_el_ultimo_pedido_de_carlos_garcia_es_el_cancelado(db_path):
+    result = json.loads(await call(buscar_pedidos, cliente_id=103))
+
+    assert result["lista"][0]["estado"] == "cancelado"
+    assert result["ultimo_pedido_id"] == result["lista"][0]["id"]
+
+
 async def test_buscar_pedidos_de_cliente_inexistente_devuelve_error(db_path):
     result = await call(buscar_pedidos, cliente_id=999)
 
