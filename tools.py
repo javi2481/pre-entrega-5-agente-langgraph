@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 from seed_db import DB_PATH, create_database
 
 
-def conectar():
+def conectar() -> sqlite3.Connection:
     """Abre la base; si todavia no existe, la crea con los datos de prueba."""
     if not DB_PATH.exists():
         create_database(DB_PATH)
@@ -27,7 +27,7 @@ def conectar():
     return conn
 
 
-def sin_acentos(texto):
+def sin_acentos(texto: str) -> str:
     """'Ana López' -> 'ana lopez', para buscar sin importar mayusculas ni acentos."""
     texto = unicodedata.normalize("NFKD", texto)
     return "".join(c for c in texto if not unicodedata.combining(c)).lower()

@@ -8,12 +8,12 @@ Lo usa run_demo.py.
 import json
 from pathlib import Path
 
-from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
 
 CARPETA_TRAZAS = Path(__file__).parent / "traces"
 
 
-def armar_traza(mensajes, thread_id, segundos):
+def armar_traza(mensajes: list[BaseMessage], thread_id: str, segundos: float) -> dict:
     """Arma la traza del ultimo turno: desde la ultima pregunta del usuario hasta el final.
     Con memoria, `mensajes` trae toda la conversacion, pero la traza es solo de la ultima pregunta."""
     ultima_pregunta = max(i for i, m in enumerate(mensajes) if isinstance(m, HumanMessage))
@@ -44,7 +44,7 @@ def armar_traza(mensajes, thread_id, segundos):
     }
 
 
-def traza_a_texto(traza):
+def traza_a_texto(traza: dict) -> str:
     """La traza en el formato del ejemplo de la consigna."""
     lineas = [f"[thread_id: {traza['thread_id']}]", f'Usuario: "{traza["pregunta"]}"']
     for paso in traza["pasos"]:
@@ -62,7 +62,7 @@ def traza_a_texto(traza):
     return "\n".join(lineas) + "\n"
 
 
-def guardar_traza(traza, nombre, carpeta=CARPETA_TRAZAS):
+def guardar_traza(traza: dict, nombre: str, carpeta: Path = CARPETA_TRAZAS) -> None:
     """Guarda la traza como <nombre>.json y <nombre>.log."""
     carpeta = Path(carpeta)
     carpeta.mkdir(exist_ok=True)

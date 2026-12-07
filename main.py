@@ -27,7 +27,7 @@ from llm import PROVIDERS, build_model
 CHECKPOINT_DB = "checkpoints.db"
 
 
-async def preguntar(pregunta, thread_id, provider):
+async def preguntar(pregunta: str, thread_id: str, provider: str | None) -> str:
     model = build_model(provider)
     async with AsyncSqliteSaver.from_conn_string(CHECKPOINT_DB) as memoria:
         graph = build_graph(model, checkpointer=memoria)
@@ -35,7 +35,7 @@ async def preguntar(pregunta, thread_id, provider):
     return result["messages"][-1].content
 
 
-def main():
+def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")  # sin esto, la consola de Windows rompe los acentos
     load_dotenv()
 

@@ -6,9 +6,12 @@ y vuelve a decidir, hasta que responde sin pedir mas tools.
 Lo usan main.py y run_demo.py.
 """
 
+from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import SystemMessage
 from langchain_core.messages.utils import count_tokens_approximately, trim_messages
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import START, MessagesState, StateGraph
+from langgraph.graph.state import CompiledStateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 
 from llm import TRANSIENT_ERRORS
@@ -36,7 +39,12 @@ class AgentState(MessagesState):
     MessagesState ya trae el reducer add_messages: los mensajes nuevos se agregan, no pisan."""
 
 
-def build_graph(model, checkpointer=None, retry_backoff=True, max_context_tokens=MAX_CONTEXT_TOKENS):
+def build_graph(
+    model: BaseChatModel,
+    checkpointer: BaseCheckpointSaver | None = None,
+    retry_backoff: bool = True,
+    max_context_tokens: int = MAX_CONTEXT_TOKENS,
+) -> CompiledStateGraph:
     """Arma el grafo agent <-> tools. Sin checkpointer, el agente no recuerda entre llamadas."""
     model_with_tools = model.bind_tools(TOOLS).with_retry(
         retry_if_exception_type=TRANSIENT_ERRORS,

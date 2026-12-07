@@ -44,7 +44,7 @@ ESCENARIOS = {
 }
 
 
-async def correr_escenarios():
+async def correr_escenarios() -> None:
     model = build_model()
     async with AsyncSqliteSaver.from_conn_string(":memory:") as memoria:
         graph = build_graph(model, checkpointer=memoria)
