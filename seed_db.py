@@ -15,7 +15,6 @@ Los datos estan pensados para la demo de la consigna:
 """
 
 import sqlite3
-from contextlib import closing
 from pathlib import Path
 
 DB_PATH = Path(__file__).parent / "data" / "tienda.db"
@@ -27,8 +26,7 @@ DROP TABLE IF EXISTS clientes;
 
 CREATE TABLE clientes (
     id     INTEGER PRIMARY KEY,
-    nombre TEXT NOT NULL,
-    ciudad TEXT NOT NULL
+    nombre TEXT NOT NULL
 );
 
 CREATE TABLE pedidos (
@@ -47,11 +45,11 @@ CREATE TABLE items (
 """
 
 CLIENTES = [
-    (101, "Juan Pérez", "Rosario"),
-    (102, "Ana López", "Buenos Aires"),
-    (103, "Carlos García", "Córdoba"),
-    (104, "Marta García", "Mendoza"),
-    (105, "Lucía Fernández", "La Plata"),
+    (101, "Juan Pérez"),
+    (102, "Ana López"),
+    (103, "Carlos García"),
+    (104, "Marta García"),
+    (105, "Lucía Fernández"),
 ]
 
 PEDIDOS = [
@@ -85,11 +83,13 @@ ITEMS = [
 def create_database(path: Path = DB_PATH) -> None:
     """Crea (o recrea) la base en `path` con los datos de prueba."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    with closing(sqlite3.connect(path)) as conn, conn:
-        conn.executescript(SCHEMA)
-        conn.executemany("INSERT INTO clientes VALUES (?, ?, ?)", CLIENTES)
-        conn.executemany("INSERT INTO pedidos VALUES (?, ?, ?, ?)", PEDIDOS)
-        conn.executemany("INSERT INTO items VALUES (?, ?, ?, ?)", ITEMS)
+    conn = sqlite3.connect(path)
+    conn.executescript(SCHEMA)
+    conn.executemany("INSERT INTO clientes VALUES (?, ?)", CLIENTES)
+    conn.executemany("INSERT INTO pedidos VALUES (?, ?, ?, ?)", PEDIDOS)
+    conn.executemany("INSERT INTO items VALUES (?, ?, ?, ?)", ITEMS)
+    conn.commit()
+    conn.close()
 
 
 if __name__ == "__main__":

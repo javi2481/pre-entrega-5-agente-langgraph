@@ -25,7 +25,7 @@ DEFAULT_TIMEOUT_S = 60  # sin timeout, los SDKs esperan hasta 10 minutos una lla
 # Solo errores temporales. Un 401 (key invalida) o un 400 no se arreglan reintentando.
 # Los timeouts heredan de APIConnectionError, y el 529 "overloaded" de Anthropic
 # hereda de InternalServerError.
-TRANSIENT_ERRORS: tuple[type[BaseException], ...] = (
+TRANSIENT_ERRORS = (
     openai.RateLimitError,
     openai.APIConnectionError,
     openai.InternalServerError,
@@ -55,10 +55,12 @@ def build_model(provider: str | None = None) -> BaseChatModel:
         "max_retries": 0,
     }
 
-    if temperature := os.getenv("LLM_TEMPERATURE"):
+    temperature = os.getenv("LLM_TEMPERATURE")
+    if temperature:
         params["temperature"] = float(temperature)
 
-    if base_url := os.getenv(f"{prefix}_BASE_URL"):
+    base_url = os.getenv(f"{prefix}_BASE_URL")
+    if base_url:
         params["base_url"] = base_url
         if provider == "openai":
             # ChatOpenAI manda "max_completion_tokens"; las APIs compatibles como

@@ -101,13 +101,13 @@ def buscar_pedidos(cliente_id: int) -> str:
     conn.close()
 
     lista = [dict(fila) for fila in filas]
-    cancelados = [pedido for pedido in lista if pedido["estado"] == "cancelado"]
+    no_cancelados = [pedido for pedido in lista if pedido["estado"] != "cancelado"]
     resultado = {
         "cliente_id": cliente_id,
         "cliente": cliente["nombre"],
         "pedidos": len(lista),
-        "cancelados": len(cancelados),
-        "total": sum(pedido["total"] for pedido in lista) - sum(pedido["total"] for pedido in cancelados),
+        "cancelados": len(lista) - len(no_cancelados),
+        "total": sum(pedido["total"] for pedido in no_cancelados),
         "ultimo_pedido_id": lista[0]["id"] if lista else None,
         "lista": lista,
     }

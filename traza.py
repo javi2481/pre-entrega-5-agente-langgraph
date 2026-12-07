@@ -16,7 +16,10 @@ CARPETA_TRAZAS = Path(__file__).parent / "traces"
 def armar_traza(mensajes: list[BaseMessage], thread_id: str, segundos: float) -> dict:
     """Arma la traza del ultimo turno: desde la ultima pregunta del usuario hasta el final.
     Con memoria, `mensajes` trae toda la conversacion, pero la traza es solo de la ultima pregunta."""
-    ultima_pregunta = max(i for i, m in enumerate(mensajes) if isinstance(m, HumanMessage))
+    ultima_pregunta = 0
+    for i, mensaje in enumerate(mensajes):
+        if isinstance(mensaje, HumanMessage):
+            ultima_pregunta = i
     turno = mensajes[ultima_pregunta + 1 :]
 
     pasos = []
