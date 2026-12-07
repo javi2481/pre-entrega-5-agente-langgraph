@@ -11,3 +11,6 @@ checkpoints.db-*
 
 # Plan de trabajo local
 PLAN.md
+
+# Base de la demo: la crea seed_db.py (o las tools, si falta)
+data/tienda.db
