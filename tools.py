@@ -1,20 +1,15 @@
-"""Herramientas del agente: consultas de solo lectura a la base de la tienda.
+"""Herramientas del agente: consultas a la base de la tienda (data/tienda.db).
 
-Lee:  data/tienda.db (si no existe, la crea con seed_db.py)
-Deja: nada; cada tool devuelve un texto que el LLM lee como observacion
-Las usa agent.py a traves del ToolNode.
+Cada tool devuelve JSON si encuentra datos, o un texto que empieza con "Error:" si no.
+No lanzan excepciones: asi el agente lee el error y decide si reintenta o pide aclaracion.
 
-Reglas que siguen las tres tools:
-- El docstring es lo unico que el LLM ve para decidir cuando usarlas: por eso es largo y concreto.
-- Devuelven JSON cuando encuentran datos y un texto que empieza con "Error:" cuando no.
-  No lanzan excepciones: asi el agente lee el error y decide si reintenta o pide aclaracion.
-- Son async y consultan SQLite con asyncio.to_thread, para no bloquear el event loop.
+El docstring de cada tool es lo que lee el LLM para decidir cuando usarla.
+Son funciones normales: cuando el grafo async las ejecuta, LangChain las corre en
+otro hilo, asi que no bloquean el event loop.
 """
 
-import asyncio
 import json
 import sqlite3
-from contextlib import closing
 import unicodedata
 
 from langchain_core.tools import tool
@@ -23,93 +18,19 @@ from pydantic import BaseModel, Field
 from seed_db import DB_PATH, create_database
 
 
-def _connect() -> sqlite3.Connection:
+def conectar():
+    """Abre la base; si todavia no existe, la crea con los datos de prueba."""
     if not DB_PATH.exists():
         create_database(DB_PATH)
     conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
+    conn.row_factory = sqlite3.Row  # para leer las filas como diccionarios
     return conn
 
 
-def _normalize(text: str) -> str:
-    """Minusculas y sin acentos: "Ana López" -> "ana lopez"."""
-    decomposed = unicodedata.normalize("NFKD", text)
-    return "".join(c for c in decomposed if not unicodedata.combining(c)).lower().strip()
-
-
-def _to_json(data: dict) -> str:
-    return json.dumps(data, ensure_ascii=False)
-
-
-# --- Consultas (sincronas, se corren en un hilo aparte) ---
-
-_PEDIDOS_CON_TOTAL = """
-    SELECT p.id, p.fecha, p.estado, SUM(i.cantidad * i.precio_unitario) AS total
-    FROM pedidos p JOIN items i ON i.pedido_id = p.id
-    WHERE p.cliente_id = ?
-    GROUP BY p.id
-    ORDER BY p.fecha DESC
-"""
-
-
-def _buscar_cliente(nombre: str) -> str:
-    buscado = _normalize(nombre)
-    with closing(_connect()) as conn:
-        rows = conn.execute("SELECT id, nombre FROM clientes ORDER BY id").fetchall()
-
-    clientes = [{"id": r["id"], "nombre": r["nombre"]} for r in rows if buscado in _normalize(r["nombre"])]
-
-    if not clientes:
-        return f"Error: no hay clientes cuyo nombre contenga '{nombre}'. Pedile al usuario el nombre completo o el id."
-
-    result = {"clientes": clientes}
-    if len(clientes) > 1:
-        result["aviso"] = f"Hay {len(clientes)} clientes que coinciden. Pedile al usuario que aclare cual antes de seguir."
-    return _to_json(result)
-
-
-def _buscar_pedidos(cliente_id: int) -> str:
-    with closing(_connect()) as conn:
-        cliente = conn.execute("SELECT nombre FROM clientes WHERE id = ?", (cliente_id,)).fetchone()
-        if cliente is None:
-            return f"Error: el cliente {cliente_id} no existe. Si tenes el nombre, buscalo con buscar_cliente."
-        rows = conn.execute(_PEDIDOS_CON_TOTAL, (cliente_id,)).fetchall()
-
-    lista = [dict(r) for r in rows]
-    return _to_json(
-        {
-            "cliente_id": cliente_id,
-            "cliente": cliente["nombre"],
-            "pedidos": len(lista),
-            "total": sum(p["total"] for p in lista),
-            "ultimo_pedido_id": lista[0]["id"] if lista else None,
-            "lista": lista,
-        }
-    )
-
-
-def _detalle_pedido(pedido_id: int) -> str:
-    with closing(_connect()) as conn:
-        pedido = conn.execute(
-            "SELECT id, cliente_id, fecha, estado FROM pedidos WHERE id = ?", (pedido_id,)
-        ).fetchone()
-        if pedido is None:
-            return f"Error: el pedido {pedido_id} no existe. Usa buscar_pedidos para ver los ids validos del cliente."
-        items = conn.execute(
-            "SELECT producto, cantidad, precio_unitario FROM items WHERE pedido_id = ?", (pedido_id,)
-        ).fetchall()
-
-    items = [dict(i) for i in items]
-    return _to_json(
-        {
-            **dict(pedido),
-            "items": items,
-            "total": sum(i["cantidad"] * i["precio_unitario"] for i in items),
-        }
-    )
-
-
-# --- Tools que ve el LLM ---
+def sin_acentos(texto):
+    """'Ana López' -> 'ana lopez', para buscar sin importar mayusculas ni acentos."""
+    texto = unicodedata.normalize("NFKD", texto)
+    return "".join(c for c in texto if not unicodedata.combining(c)).lower()
 
 
 class BuscarClienteInput(BaseModel):
@@ -125,18 +46,33 @@ class DetallePedidoInput(BaseModel):
 
 
 @tool(args_schema=BuscarClienteInput)
-async def buscar_cliente(nombre: str) -> str:
+def buscar_cliente(nombre: str) -> str:
     """Busca clientes de la tienda por nombre y devuelve su id.
 
     Usala cuando el usuario nombra a un cliente pero no da su id: las otras herramientas
     necesitan el id. No distingue mayusculas ni acentos. Si devuelve varios clientes con
     un "aviso", no elijas uno al azar: pedile al usuario que aclare a cual se refiere.
     """
-    return await asyncio.to_thread(_buscar_cliente, nombre)
+    conn = conectar()
+    filas = conn.execute("SELECT id, nombre FROM clientes ORDER BY id").fetchall()
+    conn.close()
+
+    clientes = []
+    for fila in filas:
+        if sin_acentos(nombre) in sin_acentos(fila["nombre"]):
+            clientes.append({"id": fila["id"], "nombre": fila["nombre"]})
+
+    if not clientes:
+        return f"Error: no hay clientes cuyo nombre contenga '{nombre}'. Pedile al usuario el nombre completo o el id."
+
+    resultado = {"clientes": clientes}
+    if len(clientes) > 1:
+        resultado["aviso"] = f"Hay {len(clientes)} clientes que coinciden. Pedile al usuario que aclare cual."
+    return json.dumps(resultado, ensure_ascii=False)
 
 
 @tool(args_schema=BuscarPedidosInput)
-async def buscar_pedidos(cliente_id: int) -> str:
+def buscar_pedidos(cliente_id: int) -> str:
     """Devuelve el resumen de pedidos de un cliente: cantidad, total gastado en pesos y la
     lista de pedidos (id, fecha, estado y total), del mas reciente al mas antiguo.
 
@@ -144,18 +80,61 @@ async def buscar_pedidos(cliente_id: int) -> str:
     cual fue su ultimo pedido (campo "ultimo_pedido_id"). No incluye los productos: para
     eso usa detalle_pedido con el id del pedido.
     """
-    return await asyncio.to_thread(_buscar_pedidos, cliente_id)
+    conn = conectar()
+    cliente = conn.execute("SELECT nombre FROM clientes WHERE id = ?", (cliente_id,)).fetchone()
+    if cliente is None:
+        conn.close()
+        return f"Error: el cliente {cliente_id} no existe. Si tenes el nombre, buscalo con buscar_cliente."
+
+    filas = conn.execute(
+        """
+        SELECT pedidos.id, pedidos.fecha, pedidos.estado,
+               SUM(items.cantidad * items.precio_unitario) AS total
+        FROM pedidos JOIN items ON items.pedido_id = pedidos.id
+        WHERE pedidos.cliente_id = ?
+        GROUP BY pedidos.id
+        ORDER BY pedidos.fecha DESC
+        """,
+        (cliente_id,),
+    ).fetchall()
+    conn.close()
+
+    lista = [dict(fila) for fila in filas]
+    resultado = {
+        "cliente_id": cliente_id,
+        "cliente": cliente["nombre"],
+        "pedidos": len(lista),
+        "total": sum(pedido["total"] for pedido in lista),
+        "ultimo_pedido_id": lista[0]["id"] if lista else None,
+        "lista": lista,
+    }
+    return json.dumps(resultado, ensure_ascii=False)
 
 
 @tool(args_schema=DetallePedidoInput)
-async def detalle_pedido(pedido_id: int) -> str:
+def detalle_pedido(pedido_id: int) -> str:
     """Devuelve el detalle de un pedido: fecha, estado, cliente, productos comprados con
     cantidad y precio unitario, y el total en pesos.
 
     Usala cuando el usuario pregunta que compro en un pedido, que productos tenia o en que
     estado esta. Necesita el id del pedido, que se obtiene con buscar_pedidos.
     """
-    return await asyncio.to_thread(_detalle_pedido, pedido_id)
+    conn = conectar()
+    pedido = conn.execute("SELECT id, cliente_id, fecha, estado FROM pedidos WHERE id = ?", (pedido_id,)).fetchone()
+    if pedido is None:
+        conn.close()
+        return f"Error: el pedido {pedido_id} no existe. Usa buscar_pedidos para ver los ids del cliente."
+
+    filas = conn.execute(
+        "SELECT producto, cantidad, precio_unitario FROM items WHERE pedido_id = ?", (pedido_id,)
+    ).fetchall()
+    conn.close()
+
+    items = [dict(fila) for fila in filas]
+    resultado = dict(pedido)
+    resultado["items"] = items
+    resultado["total"] = sum(item["cantidad"] * item["precio_unitario"] for item in items)
+    return json.dumps(resultado, ensure_ascii=False)
 
 
 TOOLS = [buscar_cliente, buscar_pedidos, detalle_pedido]
