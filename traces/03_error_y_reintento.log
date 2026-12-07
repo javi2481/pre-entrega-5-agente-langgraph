@@ -1,0 +1,17 @@
+[thread_id: 03_error_y_reintento]
+Usuario: "Pasame los pedidos del cliente 999, creo que se llama Juan Pérez."
+→ El agente decide usar la herramienta: buscar_pedidos(cliente_id=999)
+→ La herramienta devuelve: Error: el cliente 999 no existe. Si tenes el nombre, buscalo con buscar_cliente.
+→ El agente decide usar la herramienta: buscar_cliente(nombre='Juan Pérez')
+→ La herramienta devuelve: {"clientes": [{"id": 101, "nombre": "Juan Pérez"}]}
+→ El agente decide usar la herramienta: buscar_pedidos(cliente_id=101)
+→ La herramienta devuelve: {"cliente_id": 101, "cliente": "Juan Pérez", "pedidos": 1, "cancelados": 0, "total": 7600, "ultimo_pedido_id": 1001, "lista": [{"id": 1001, "fecha": "2026-08-15", "estado": "entregado", "total": 7600}]}
+Respuesta: "Juan Pérez tiene un pedido:
+
+- **ID:** 1001
+- **Fecha:** 15 de agosto de 2026
+- **Estado:** Entregado
+- **Total:** $7.600
+
+No hay pedidos cancelados. Si necesitas más información, házmelo saber."
+(3 llamadas a herramientas · 2483 tokens de entrada, 109 de salida · 7.19 s)

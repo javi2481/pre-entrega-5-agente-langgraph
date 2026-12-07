@@ -1,0 +1,6 @@
+[thread_id: 04_ambiguedad_y_memoria]
+Usuario: "¿Y el anterior?"
+→ El agente decide usar la herramienta: detalle_pedido(pedido_id=1004)
+→ La herramienta devuelve: {"id": 1004, "cliente_id": 103, "fecha": "2026-10-12", "estado": "entregado", "items": [{"producto": "Monitor 24 pulgadas", "cantidad": 1, "precio_unitario": 95000}], "total": 95000}
+Respuesta: "El pedido anterior (ID **1004**) de Carlos García fue realizado el **12 de octubre de 2026**, estaba **entregado** y consistió en **1 Monitor de 24 pulgadas** con un total de **$95.000**."
+(1 llamadas a herramientas · 1827 tokens de entrada, 71 de salida · 3.01 s)

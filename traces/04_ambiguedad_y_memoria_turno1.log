@@ -1,0 +1,6 @@
+[thread_id: 04_ambiguedad_y_memoria]
+Usuario: "¿Cuál fue el último pedido de García?"
+→ El agente decide usar la herramienta: buscar_cliente(nombre='García')
+→ La herramienta devuelve: {"clientes": [{"id": 103, "nombre": "Carlos García"}, {"id": 104, "nombre": "Marta García"}], "aviso": "Hay 2 clientes que coinciden. Pedile al usuario que aclare cual."}
+Respuesta: "Hay dos clientes con el apellido García: Carlos García y Marta García. ¿A cuál te refieres?"
+(1 llamadas a herramientas · 1138 tokens de entrada, 38 de salida · 2.39 s)

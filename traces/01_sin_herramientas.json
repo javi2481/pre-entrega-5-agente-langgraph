@@ -1,0 +1,17 @@
+{
+  "thread_id": "01_sin_herramientas",
+  "pregunta": "¿Qué tipo de consultas podés responder?",
+  "pasos": [
+    {
+      "tipo": "respuesta",
+      "texto": "Puedo responder consultas sobre clientes y pedidos, incluyendo:\n\n- Buscar información de clientes por nombre.\n- Resumir pedidos de un cliente (cantidad, total gastado y detalles de los pedidos).\n- Detallar productos y estado de un pedido específico.\n\nSi necesitas información sobre un cliente o un pedido en particular, solo dime y lo busco."
+    }
+  ],
+  "respuesta": "Puedo responder consultas sobre clientes y pedidos, incluyendo:\n\n- Buscar información de clientes por nombre.\n- Resumir pedidos de un cliente (cantidad, total gastado y detalles de los pedidos).\n- Detallar productos y estado de un pedido específico.\n\nSi necesitas información sobre un cliente o un pedido en particular, solo dime y lo busco.",
+  "tool_calls": 0,
+  "tokens": {
+    "entrada": 529,
+    "salida": 70
+  },
+  "segundos": 3.07
+}

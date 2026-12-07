@@ -1,0 +1,53 @@
+{
+  "thread_id": "03_error_y_reintento",
+  "pregunta": "Pasame los pedidos del cliente 999, creo que se llama Juan Pérez.",
+  "pasos": [
+    {
+      "tipo": "accion",
+      "tool": "buscar_pedidos",
+      "args": {
+        "cliente_id": 999
+      }
+    },
+    {
+      "tipo": "observacion",
+      "tool": "buscar_pedidos",
+      "resultado": "Error: el cliente 999 no existe. Si tenes el nombre, buscalo con buscar_cliente."
+    },
+    {
+      "tipo": "accion",
+      "tool": "buscar_cliente",
+      "args": {
+        "nombre": "Juan Pérez"
+      }
+    },
+    {
+      "tipo": "observacion",
+      "tool": "buscar_cliente",
+      "resultado": "{\"clientes\": [{\"id\": 101, \"nombre\": \"Juan Pérez\"}]}"
+    },
+    {
+      "tipo": "accion",
+      "tool": "buscar_pedidos",
+      "args": {
+        "cliente_id": 101
+      }
+    },
+    {
+      "tipo": "observacion",
+      "tool": "buscar_pedidos",
+      "resultado": "{\"cliente_id\": 101, \"cliente\": \"Juan Pérez\", \"pedidos\": 1, \"cancelados\": 0, \"total\": 7600, \"ultimo_pedido_id\": 1001, \"lista\": [{\"id\": 1001, \"fecha\": \"2026-08-15\", \"estado\": \"entregado\", \"total\": 7600}]}"
+    },
+    {
+      "tipo": "respuesta",
+      "texto": "Juan Pérez tiene un pedido:\n\n- **ID:** 1001\n- **Fecha:** 15 de agosto de 2026\n- **Estado:** Entregado\n- **Total:** $7.600\n\nNo hay pedidos cancelados. Si necesitas más información, házmelo saber."
+    }
+  ],
+  "respuesta": "Juan Pérez tiene un pedido:\n\n- **ID:** 1001\n- **Fecha:** 15 de agosto de 2026\n- **Estado:** Entregado\n- **Total:** $7.600\n\nNo hay pedidos cancelados. Si necesitas más información, házmelo saber.",
+  "tool_calls": 3,
+  "tokens": {
+    "entrada": 2483,
+    "salida": 109
+  },
+  "segundos": 7.19
+}

@@ -1,0 +1,29 @@
+{
+  "thread_id": "04_ambiguedad_y_memoria",
+  "pregunta": "Carlos",
+  "pasos": [
+    {
+      "tipo": "accion",
+      "tool": "buscar_pedidos",
+      "args": {
+        "cliente_id": 103
+      }
+    },
+    {
+      "tipo": "observacion",
+      "tool": "buscar_pedidos",
+      "resultado": "{\"cliente_id\": 103, \"cliente\": \"Carlos García\", \"pedidos\": 3, \"cancelados\": 1, \"total\": 140000, \"ultimo_pedido_id\": 1008, \"lista\": [{\"id\": 1008, \"fecha\": \"2026-11-25\", \"estado\": \"cancelado\", \"total\": 15000}, {\"id\": 1004, \"fecha\": \"2026-10-12\", \"estado\": \"entregado\", \"total\": 95000}, {\"id\": 1007, \"fecha\": \"2026-07-03\", \"estado\": \"entregado\", \"total\": 45000}]}"
+    },
+    {
+      "tipo": "respuesta",
+      "texto": "El último pedido de Carlos García fue el **pedido ID 1008**, realizado el **25 de noviembre de 2026**, pero está **cancelado** y tuvo un total de **$15.000**."
+    }
+  ],
+  "respuesta": "El último pedido de Carlos García fue el **pedido ID 1008**, realizado el **25 de noviembre de 2026**, pero está **cancelado** y tuvo un total de **$15.000**.",
+  "tool_calls": 1,
+  "tokens": {
+    "entrada": 1448,
+    "salida": 62
+  },
+  "segundos": 2.92
+}

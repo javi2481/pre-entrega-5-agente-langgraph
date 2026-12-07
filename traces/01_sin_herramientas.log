@@ -1,0 +1,10 @@
+[thread_id: 01_sin_herramientas]
+Usuario: "¿Qué tipo de consultas podés responder?"
+Respuesta: "Puedo responder consultas sobre clientes y pedidos, incluyendo:
+
+- Buscar información de clientes por nombre.
+- Resumir pedidos de un cliente (cantidad, total gastado y detalles de los pedidos).
+- Detallar productos y estado de un pedido específico.
+
+Si necesitas información sobre un cliente o un pedido en particular, solo dime y lo busco."
+(0 llamadas a herramientas · 529 tokens de entrada, 70 de salida · 3.07 s)

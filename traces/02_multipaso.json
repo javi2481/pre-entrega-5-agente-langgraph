@@ -1,0 +1,53 @@
+{
+  "thread_id": "02_multipaso",
+  "pregunta": "¿Cuánto gastó Ana López en total y qué compró en su último pedido?",
+  "pasos": [
+    {
+      "tipo": "accion",
+      "tool": "buscar_cliente",
+      "args": {
+        "nombre": "Ana López"
+      }
+    },
+    {
+      "tipo": "observacion",
+      "tool": "buscar_cliente",
+      "resultado": "{\"clientes\": [{\"id\": 102, \"nombre\": \"Ana López\"}]}"
+    },
+    {
+      "tipo": "accion",
+      "tool": "buscar_pedidos",
+      "args": {
+        "cliente_id": 102
+      }
+    },
+    {
+      "tipo": "observacion",
+      "tool": "buscar_pedidos",
+      "resultado": "{\"cliente_id\": 102, \"cliente\": \"Ana López\", \"pedidos\": 3, \"cancelados\": 0, \"total\": 14500, \"ultimo_pedido_id\": 1003, \"lista\": [{\"id\": 1003, \"fecha\": \"2026-11-20\", \"estado\": \"en camino\", \"total\": 7000}, {\"id\": 1005, \"fecha\": \"2026-10-05\", \"estado\": \"entregado\", \"total\": 3500}, {\"id\": 1002, \"fecha\": \"2026-09-10\", \"estado\": \"entregado\", \"total\": 4000}]}"
+    },
+    {
+      "tipo": "accion",
+      "tool": "detalle_pedido",
+      "args": {
+        "pedido_id": 1003
+      }
+    },
+    {
+      "tipo": "observacion",
+      "tool": "detalle_pedido",
+      "resultado": "{\"id\": 1003, \"cliente_id\": 102, \"fecha\": \"2026-11-20\", \"estado\": \"en camino\", \"items\": [{\"producto\": \"Teclado mecánico\", \"cantidad\": 1, \"precio_unitario\": 5500}, {\"producto\": \"Soporte para notebook\", \"cantidad\": 1, \"precio_unitario\": 1500}], \"total\": 7000}"
+    },
+    {
+      "tipo": "respuesta",
+      "texto": "Ana López gastó un total de $14.500. En su último pedido, que está \"en camino\", compró:\n\n- 1 Teclado mecánico a $5.500\n- 1 Soporte para notebook a $1.500\n\nEl total de este pedido fue de $7.000."
+    }
+  ],
+  "respuesta": "Ana López gastó un total de $14.500. En su último pedido, que está \"en camino\", compró:\n\n- 1 Teclado mecánico a $5.500\n- 1 Soporte para notebook a $1.500\n\nEl total de este pedido fue de $7.000.",
+  "tool_calls": 3,
+  "tokens": {
+    "entrada": 2734,
+    "salida": 116
+  },
+  "segundos": 6.68
+}

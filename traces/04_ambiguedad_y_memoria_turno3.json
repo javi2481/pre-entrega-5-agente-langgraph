@@ -1,0 +1,29 @@
+{
+  "thread_id": "04_ambiguedad_y_memoria",
+  "pregunta": "¿Y el anterior?",
+  "pasos": [
+    {
+      "tipo": "accion",
+      "tool": "detalle_pedido",
+      "args": {
+        "pedido_id": 1004
+      }
+    },
+    {
+      "tipo": "observacion",
+      "tool": "detalle_pedido",
+      "resultado": "{\"id\": 1004, \"cliente_id\": 103, \"fecha\": \"2026-10-12\", \"estado\": \"entregado\", \"items\": [{\"producto\": \"Monitor 24 pulgadas\", \"cantidad\": 1, \"precio_unitario\": 95000}], \"total\": 95000}"
+    },
+    {
+      "tipo": "respuesta",
+      "texto": "El pedido anterior (ID **1004**) de Carlos García fue realizado el **12 de octubre de 2026**, estaba **entregado** y consistió en **1 Monitor de 24 pulgadas** con un total de **$95.000**."
+    }
+  ],
+  "respuesta": "El pedido anterior (ID **1004**) de Carlos García fue realizado el **12 de octubre de 2026**, estaba **entregado** y consistió en **1 Monitor de 24 pulgadas** con un total de **$95.000**.",
+  "tool_calls": 1,
+  "tokens": {
+    "entrada": 1827,
+    "salida": 71
+  },
+  "segundos": 3.01
+}

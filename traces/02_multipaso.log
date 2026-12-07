@@ -1,0 +1,15 @@
+[thread_id: 02_multipaso]
+Usuario: "¿Cuánto gastó Ana López en total y qué compró en su último pedido?"
+→ El agente decide usar la herramienta: buscar_cliente(nombre='Ana López')
+→ La herramienta devuelve: {"clientes": [{"id": 102, "nombre": "Ana López"}]}
+→ El agente decide usar la herramienta: buscar_pedidos(cliente_id=102)
+→ La herramienta devuelve: {"cliente_id": 102, "cliente": "Ana López", "pedidos": 3, "cancelados": 0, "total": 14500, "ultimo_pedido_id": 1003, "lista": [{"id": 1003, "fecha": "2026-11-20", "estado": "en camino", "total": 7000}, {"id": 1005, "fecha": "2026-10-05", "estado": "entregado", "total": 3500}, {"id": 1002, "fecha": "2026-09-10", "estado": "entregado", "total": 4000}]}
+→ El agente decide usar la herramienta: detalle_pedido(pedido_id=1003)
+→ La herramienta devuelve: {"id": 1003, "cliente_id": 102, "fecha": "2026-11-20", "estado": "en camino", "items": [{"producto": "Teclado mecánico", "cantidad": 1, "precio_unitario": 5500}, {"producto": "Soporte para notebook", "cantidad": 1, "precio_unitario": 1500}], "total": 7000}
+Respuesta: "Ana López gastó un total de $14.500. En su último pedido, que está "en camino", compró:
+
+- 1 Teclado mecánico a $5.500
+- 1 Soporte para notebook a $1.500
+
+El total de este pedido fue de $7.000."
+(3 llamadas a herramientas · 2734 tokens de entrada, 116 de salida · 6.68 s)

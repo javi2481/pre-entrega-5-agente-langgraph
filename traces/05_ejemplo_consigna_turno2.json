@@ -1,0 +1,29 @@
+{
+  "thread_id": "05_ejemplo_consigna",
+  "pregunta": "¿Y el último?",
+  "pasos": [
+    {
+      "tipo": "accion",
+      "tool": "detalle_pedido",
+      "args": {
+        "pedido_id": 1003
+      }
+    },
+    {
+      "tipo": "observacion",
+      "tool": "detalle_pedido",
+      "resultado": "{\"id\": 1003, \"cliente_id\": 102, \"fecha\": \"2026-11-20\", \"estado\": \"en camino\", \"items\": [{\"producto\": \"Teclado mecánico\", \"cantidad\": 1, \"precio_unitario\": 5500}, {\"producto\": \"Soporte para notebook\", \"cantidad\": 1, \"precio_unitario\": 1500}], \"total\": 7000}"
+    },
+    {
+      "tipo": "respuesta",
+      "texto": "El último pedido del cliente 102 fue realizado el 20 de noviembre de 2026. Su estado es \"en camino\" y tuvo un total de $7.000. Contenía:\n\n- 1 Teclado mecánico a $5.500\n- 1 Soporte para notebook a $1.500"
+    }
+  ],
+  "respuesta": "El último pedido del cliente 102 fue realizado el 20 de noviembre de 2026. Su estado es \"en camino\" y tuvo un total de $7.000. Contenía:\n\n- 1 Teclado mecánico a $5.500\n- 1 Soporte para notebook a $1.500",
+  "tool_calls": 1,
+  "tokens": {
+    "entrada": 1612,
+    "salida": 85
+  },
+  "segundos": 3.56
+}

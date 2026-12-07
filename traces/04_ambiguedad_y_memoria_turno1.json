@@ -1,0 +1,29 @@
+{
+  "thread_id": "04_ambiguedad_y_memoria",
+  "pregunta": "¿Cuál fue el último pedido de García?",
+  "pasos": [
+    {
+      "tipo": "accion",
+      "tool": "buscar_cliente",
+      "args": {
+        "nombre": "García"
+      }
+    },
+    {
+      "tipo": "observacion",
+      "tool": "buscar_cliente",
+      "resultado": "{\"clientes\": [{\"id\": 103, \"nombre\": \"Carlos García\"}, {\"id\": 104, \"nombre\": \"Marta García\"}], \"aviso\": \"Hay 2 clientes que coinciden. Pedile al usuario que aclare cual.\"}"
+    },
+    {
+      "tipo": "respuesta",
+      "texto": "Hay dos clientes con el apellido García: Carlos García y Marta García. ¿A cuál te refieres?"
+    }
+  ],
+  "respuesta": "Hay dos clientes con el apellido García: Carlos García y Marta García. ¿A cuál te refieres?",
+  "tool_calls": 1,
+  "tokens": {
+    "entrada": 1138,
+    "salida": 38
+  },
+  "segundos": 2.39
+}

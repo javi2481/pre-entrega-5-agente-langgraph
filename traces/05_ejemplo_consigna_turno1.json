@@ -1,0 +1,29 @@
+{
+  "thread_id": "05_ejemplo_consigna",
+  "pregunta": "¿Cuántos pedidos tuvo el cliente 102 y cuál fue el total?",
+  "pasos": [
+    {
+      "tipo": "accion",
+      "tool": "buscar_pedidos",
+      "args": {
+        "cliente_id": 102
+      }
+    },
+    {
+      "tipo": "observacion",
+      "tool": "buscar_pedidos",
+      "resultado": "{\"cliente_id\": 102, \"cliente\": \"Ana López\", \"pedidos\": 3, \"cancelados\": 0, \"total\": 14500, \"ultimo_pedido_id\": 1003, \"lista\": [{\"id\": 1003, \"fecha\": \"2026-11-20\", \"estado\": \"en camino\", \"total\": 7000}, {\"id\": 1005, \"fecha\": \"2026-10-05\", \"estado\": \"entregado\", \"total\": 3500}, {\"id\": 1002, \"fecha\": \"2026-09-10\", \"estado\": \"entregado\", \"total\": 4000}]}"
+    },
+    {
+      "tipo": "respuesta",
+      "texto": "El cliente 102, Ana López, tuvo 3 pedidos en total, con un gasto acumulado de $14.500."
+    }
+  ],
+  "respuesta": "El cliente 102, Ana López, tuvo 3 pedidos en total, con un gasto acumulado de $14.500.",
+  "tool_calls": 1,
+  "tokens": {
+    "entrada": 1244,
+    "salida": 44
+  },
+  "segundos": 2.16
+}
