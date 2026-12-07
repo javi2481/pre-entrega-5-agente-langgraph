@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.atl/
+
+# Memoria del agente (SqliteSaver): se genera al correrlo, no se versiona
+checkpoints.db
+checkpoints.db-*
+
+# Plan de trabajo local
+PLAN.md
