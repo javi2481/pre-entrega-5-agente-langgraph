@@ -1,0 +1,10 @@
+[thread_id: 06_reinicio]
+Usuario: "¿Y el último?"
+→ El agente decide usar la herramienta: detalle_pedido(pedido_id=1003)
+→ La herramienta devuelve: {"id": 1003, "cliente_id": 102, "fecha": "2026-11-20", "estado": "en camino", "items": [{"producto": "Teclado mecánico", "cantidad": 1, "precio_unitario": 5500}, {"producto": "Soporte para notebook", "cantidad": 1, "precio_unitario": 1500}], "total": 7000}
+Respuesta: "El último pedido de Ana López fue el 20 de noviembre de 2026. Estaba "en camino" y tenía un total de $7.000. 
+
+Incluía:
+- 1 Teclado mecánico a $5.500
+- 1 Soporte para notebook a $1.500"
+(1 llamadas a herramientas · 1610 tokens de entrada, 83 de salida · 3.82 s)
