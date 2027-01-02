@@ -1,0 +1,29 @@
+{
+  "thread_id": "06_reinicio",
+  "pregunta": "¿Y el último?",
+  "pasos": [
+    {
+      "tipo": "accion",
+      "tool": "detalle_pedido",
+      "args": {
+        "pedido_id": 1003
+      }
+    },
+    {
+      "tipo": "observacion",
+      "tool": "detalle_pedido",
+      "resultado": "{\"id\": 1003, \"cliente_id\": 102, \"fecha\": \"2026-11-20\", \"estado\": \"en camino\", \"items\": [{\"producto\": \"Teclado mecánico\", \"cantidad\": 1, \"precio_unitario\": 5500}, {\"producto\": \"Soporte para notebook\", \"cantidad\": 1, \"precio_unitario\": 1500}], \"total\": 7000}"
+    },
+    {
+      "tipo": "respuesta",
+      "texto": "El último pedido de Ana López fue el 20 de noviembre de 2026. Estaba \"en camino\" y tenía un total de $7.000. \n\nIncluía:\n- 1 Teclado mecánico a $5.500\n- 1 Soporte para notebook a $1.500"
+    }
+  ],
+  "respuesta": "El último pedido de Ana López fue el 20 de noviembre de 2026. Estaba \"en camino\" y tenía un total de $7.000. \n\nIncluía:\n- 1 Teclado mecánico a $5.500\n- 1 Soporte para notebook a $1.500",
+  "tool_calls": 1,
+  "tokens": {
+    "entrada": 1610,
+    "salida": 83
+  },
+  "segundos": 3.82
+}

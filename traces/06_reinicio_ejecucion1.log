@@ -1,0 +1,6 @@
+[thread_id: 06_reinicio]
+Usuario: "¿Cuántos pedidos tuvo el cliente 102 y cuál fue el total?"
+→ El agente decide usar la herramienta: buscar_pedidos(cliente_id=102)
+→ La herramienta devuelve: {"cliente_id": 102, "cliente": "Ana López", "pedidos": 3, "cancelados": 0, "total": 14500, "ultimo_pedido_id": 1003, "lista": [{"id": 1003, "fecha": "2026-11-20", "estado": "en camino", "total": 7000}, {"id": 1005, "fecha": "2026-10-05", "estado": "entregado", "total": 3500}, {"id": 1002, "fecha": "2026-09-10", "estado": "entregado", "total": 4000}]}
+Respuesta: "El cliente 102, Ana López, tuvo 3 pedidos en total, con un gasto total de $14.500."
+(1 llamadas a herramientas · 1244 tokens de entrada, 43 de salida · 3.63 s)

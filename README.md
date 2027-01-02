@@ -9,7 +9,7 @@ Un agente ReAct con LangGraph que responde preguntas sobre los clientes y pedido
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/LangGraph-StateGraph-1C3C3C)
 ![SQLite](https://img.shields.io/badge/memoria-AsyncSqliteSaver-003B57?logo=sqlite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-44%20sin%20API%20keys-16a34a)
+![Tests](https://img.shields.io/badge/tests-45%20sin%20API%20keys-16a34a)
 
 ## Cómo funciona
 
@@ -30,6 +30,7 @@ flowchart LR
 
     MAIN <--> CK[("checkpoints.db<br/>memoria por thread_id")]
     DEMO --> TR["traza.py"]
+    MAIN -->|"--traza"| TR
     TR --> TRACES[("traces/<br/>*.json · *.log")]
 
     classDef entrada fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
@@ -43,7 +44,7 @@ flowchart LR
 
 | Archivo | Rol |
 |---|---|
-| [main.py](main.py) | Hace una pregunta desde la consola y guarda la conversación en `checkpoints.db` |
+| [main.py](main.py) | Hace una pregunta desde la consola y guarda la conversación en `checkpoints.db`; con `--traza`, también la traza |
 | [agent.py](agent.py) | El grafo ReAct: estado, nodo del modelo, nodo de tools y el ciclo entre ellos |
 | [llm.py](llm.py) | Crea el modelo (OpenAI o Anthropic) a partir del `.env`, sin reintentos del SDK |
 | [tools.py](tools.py) | `buscar_cliente`, `buscar_pedidos` y `detalle_pedido`, sobre la base SQLite |
@@ -101,6 +102,15 @@ Usuario: "Pasame los pedidos del cliente 999, creo que se llama Juan Pérez."
 → La herramienta devuelve: {"cliente_id": 101, "cliente": "Juan Pérez", "pedidos": 1, ...}
 ```
 
+Y la memoria después de cerrar el programa. Son dos ejecuciones separadas de `main.py`, que solo comparten el archivo `checkpoints.db` ([ejecución 1](traces/06_reinicio_ejecucion1.log), [ejecución 2](traces/06_reinicio_ejecucion2.log)):
+
+```bash
+python main.py "¿Cuántos pedidos tuvo el cliente 102 y cuál fue el total?" --thread 06_reinicio --traza 06_reinicio_ejecucion1
+python main.py "¿Y el último?" --thread 06_reinicio --traza 06_reinicio_ejecucion2
+```
+
+La segunda no dice de qué cliente habla, y el agente llama directo a `detalle_pedido(pedido_id=1003)`: ese id salió de la primera ejecución.
+
 ## Evidencias por criterio de la consigna
 
 | Requisito | Dónde | Evidencia |
@@ -113,12 +123,12 @@ Usuario: "Pasame los pedidos del cliente 999, creo que se llama Juan Pérez."
 | **Multi-paso** (la tool se usa 2 o más veces) | [run_demo.py](run_demo.py) | [traces/02](traces/02_multipaso.log) y [03](traces/03_error_y_reintento.log): 3 tools cada una |
 | **Ciclo de retorno** (reintenta o pide aclaración) | las tools devuelven `Error:` o un `aviso` | [traces/03](traces/03_error_y_reintento.log) reintenta · [04 turno 1](traces/04_ambiguedad_y_memoria_turno1.log) pregunta a cuál García se refiere |
 | `recursion_limit` definido | `RECURSION_LIMIT = 10` en [agent.py](agent.py) | test que corta un bucle infinito · test que sigue el mismo hilo después del corte |
-| **Persistencia por `thread_id`** | `AsyncSqliteSaver` en [main.py](main.py) | `tests/test_memoria.py` · trazas 04 y 05 |
-| Traza en `.json` o log | [traza.py](traza.py) | [traces/](traces/): 8 preguntas reales |
+| **Persistencia por `thread_id`** | `AsyncSqliteSaver` en [main.py](main.py) | `tests/test_memoria.py` · trazas 04 y 05 · traza 06: [ejecución 1](traces/06_reinicio_ejecucion1.log) y [ejecución 2](traces/06_reinicio_ejecucion2.log), con el programa cerrado en el medio |
+| Traza en `.json` o log | [traza.py](traza.py) | [traces/](traces/): 10 preguntas reales |
 | Python 3.12, type hints, asyncio | todo el repo | el grafo se invoca con `ainvoke` |
 | Sin API keys en el repo | `.env` en [.gitignore](.gitignore) | [.env.example](.env.example) |
 
-Los 44 tests no usan ninguna API: el LLM es falso ([tests/fakes.py](tests/fakes.py)) y la base se crea en una carpeta temporal. Corren en [GitHub Actions](.github/workflows/tests.yml) en cada push.
+Los 45 tests no usan ninguna API: el LLM es falso ([tests/fakes.py](tests/fakes.py)) y la base se crea en una carpeta temporal. Corren en [GitHub Actions](.github/workflows/tests.yml) en cada push.
 
 ## Decisiones
 
@@ -130,7 +140,7 @@ Los 44 tests no usan ninguna API: el LLM es falso ([tests/fakes.py](tests/fakes.
 
 > Las trazas son una corrida por escenario: muestran que el agente *puede* resolver cada caso, no con qué frecuencia lo hace. Para medirlo haría falta un set de 20 o 30 preguntas corrido varias veces.
 
-**Costo de la demo:** 13.015 tokens de entrada y 595 de salida en total (los cuenta cada traza), unos USD 0,002 con `gpt-4o-mini`.
+**Costo de la demo** (`run_demo.py`)**:** 13.015 tokens de entrada y 595 de salida en total (los cuenta cada traza), unos USD 0,002 con `gpt-4o-mini`.
 
 ## Cómo correrlo
 
@@ -150,7 +160,8 @@ cp .env.example .env             # y completar OPENAI_API_KEY
 | `python main.py "¿Cuántos pedidos tuvo el cliente 102?" --thread demo-1` | Una pregunta; la conversación queda en `checkpoints.db` |
 | `python main.py "¿Y el último?" --thread demo-1` | Sigue la misma conversación |
 | `python main.py "Hola" --provider anthropic` | Usa otro proveedor sin tocar el `.env` |
+| `python main.py "Hola" --traza prueba` | Además guarda la traza en `traces/prueba.json` y `.log` |
 | `python run_demo.py` | Corre los 5 escenarios y regenera `traces/` |
-| `python -m pytest` | Corre los 44 tests (no necesita el `.env`) |
+| `python -m pytest` | Corre los 45 tests (no necesita el `.env`) |
 
 Variables del `.env`: `LLM_PROVIDER` (`openai` o `anthropic`), `OPENAI_API_KEY` / `OPENAI_MODEL`, `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL`, y opcionales `OPENAI_BASE_URL` (para DeepSeek u otro compatible), `LLM_MAX_TOKENS`, `LLM_TIMEOUT` y `LLM_TEMPERATURE`. Solo son obligatorias la key y el modelo del proveedor que uses.

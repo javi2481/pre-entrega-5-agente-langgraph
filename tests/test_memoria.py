@@ -4,6 +4,9 @@ en un archivo SQLite temporal. Usan el LLM falso, sin API keys.
     python -m pytest
 """
 
+import json
+from functools import partial
+
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
@@ -13,6 +16,7 @@ import agent
 import main
 from agent import build_graph, run_config
 from tests.fakes import FakeChatModel, tool_call
+from traza import guardar_traza
 
 
 def contenidos(mensajes):
@@ -83,3 +87,18 @@ async def test_un_hilo_cortado_por_recursion_limit_se_repara_en_el_turno_siguien
     assert isinstance(resultado, ToolMessage)
     assert (resultado.tool_call_id, resultado.status) == ("c1", "error")
     assert pregunta.content == "hola"
+
+
+async def test_main_guarda_la_traza_del_turno_si_se_le_pide(tmp_path, monkeypatch):
+    model = FakeChatModel(responses=[AIMessage("El 102 tuvo 3 pedidos."), AIMessage("El último es el 1003.")])
+    monkeypatch.setattr(main, "CHECKPOINT_DB", str(tmp_path / "memoria.db"))
+    monkeypatch.setattr(main, "build_model", lambda provider: model)
+    monkeypatch.setattr(main, "guardar_traza", partial(guardar_traza, carpeta=tmp_path), raising=False)
+
+    await main.preguntar("¿Cuántos pedidos tuvo el 102?", "demo", None)
+    await main.preguntar("¿Y el último?", "demo", None, nombre_traza="ejecucion2")
+
+    traza = json.loads((tmp_path / "ejecucion2.json").read_text(encoding="utf-8"))
+    assert traza["thread_id"] == "demo"
+    assert traza["pregunta"] == "¿Y el último?"
+    assert traza["respuesta"] == "El último es el 1003."
