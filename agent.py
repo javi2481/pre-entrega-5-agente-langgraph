@@ -7,7 +7,7 @@ Lo usan main.py y run_demo.py.
 """
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import SystemMessage
+from langchain_core.messages import AIMessage, SystemMessage, ToolMessage
 from langchain_core.messages.utils import count_tokens_approximately, trim_messages
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import START, MessagesState, StateGraph
@@ -76,3 +76,23 @@ def build_graph(
 def run_config(thread_id: str = "default") -> dict:
     """Config de cada invocacion: el thread_id identifica la conversacion."""
     return {"configurable": {"thread_id": thread_id}, "recursion_limit": RECURSION_LIMIT}
+
+
+async def reparar_hilo(graph: CompiledStateGraph, config: dict) -> None:
+    """Si el turno anterior se corto antes de ejecutar las tools, cierra esas llamadas con un
+    ToolMessage de error. Sin esto, el proveedor rechaza la pregunta siguiente del hilo."""
+    estado = await graph.aget_state(config)
+    mensajes = estado.values.get("messages", [])
+    if not mensajes or not isinstance(mensajes[-1], AIMessage) or not mensajes[-1].tool_calls:
+        return
+
+    cierres = [
+        ToolMessage(
+            "Error: la consulta se interrumpio antes de ejecutar esta herramienta.",
+            tool_call_id=llamada["id"],
+            name=llamada["name"],
+            status="error",
+        )
+        for llamada in mensajes[-1].tool_calls
+    ]
+    await graph.aupdate_state(config, {"messages": cierres}, as_node="tools")

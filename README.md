@@ -9,7 +9,7 @@ Un agente ReAct con LangGraph que responde preguntas sobre los clientes y pedido
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/LangGraph-StateGraph-1C3C3C)
 ![SQLite](https://img.shields.io/badge/memoria-AsyncSqliteSaver-003B57?logo=sqlite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-43%20sin%20API%20keys-16a34a)
+![Tests](https://img.shields.io/badge/tests-44%20sin%20API%20keys-16a34a)
 
 ## Cómo funciona
 
@@ -70,6 +70,7 @@ flowchart TD
 - **El estado** es `AgentState(MessagesState)`: la lista de mensajes de la conversación.
 - **El modelo decide.** No hay `if/else` nuestro: `tools_condition` mira si el último mensaje pide una tool.
 - **`recursion_limit = 10`**: si el modelo pidiera tools sin parar, el grafo corta.
+- **Si un turno se cortó a mitad de camino**, `reparar_hilo()` cierra las tool calls pendientes con un `ToolMessage` de error antes de la pregunta siguiente. Sin eso, el proveedor rechazaría el hilo.
 - **Antes de cada llamada** al modelo, `trim_messages` recorta el historial viejo, para que el contexto no crezca sin límite.
 
 ## Una traza real
@@ -111,13 +112,13 @@ Usuario: "Pasame los pedidos del cliente 999, creo que se llama Juan Pérez."
 | **Autonomía** (sin `if/else` manual) | `tools_condition` | [traces/01](traces/01_sin_herramientas.log): responde sin usar tools |
 | **Multi-paso** (la tool se usa 2 o más veces) | [run_demo.py](run_demo.py) | [traces/02](traces/02_multipaso.log) y [03](traces/03_error_y_reintento.log): 3 tools cada una |
 | **Ciclo de retorno** (reintenta o pide aclaración) | las tools devuelven `Error:` o un `aviso` | [traces/03](traces/03_error_y_reintento.log) reintenta · [04 turno 1](traces/04_ambiguedad_y_memoria_turno1.log) pregunta a cuál García se refiere |
-| `recursion_limit` definido | `RECURSION_LIMIT = 10` en [agent.py](agent.py) | test que corta un bucle infinito |
+| `recursion_limit` definido | `RECURSION_LIMIT = 10` en [agent.py](agent.py) | test que corta un bucle infinito · test que sigue el mismo hilo después del corte |
 | **Persistencia por `thread_id`** | `AsyncSqliteSaver` en [main.py](main.py) | `tests/test_memoria.py` · trazas 04 y 05 |
 | Traza en `.json` o log | [traza.py](traza.py) | [traces/](traces/): 8 preguntas reales |
 | Python 3.12, type hints, asyncio | todo el repo | el grafo se invoca con `ainvoke` |
 | Sin API keys en el repo | `.env` en [.gitignore](.gitignore) | [.env.example](.env.example) |
 
-Los 43 tests no usan ninguna API: el LLM es falso ([tests/fakes.py](tests/fakes.py)) y la base se crea en una carpeta temporal. Corren en [GitHub Actions](.github/workflows/tests.yml) en cada push.
+Los 44 tests no usan ninguna API: el LLM es falso ([tests/fakes.py](tests/fakes.py)) y la base se crea en una carpeta temporal. Corren en [GitHub Actions](.github/workflows/tests.yml) en cada push.
 
 ## Decisiones
 
@@ -150,6 +151,6 @@ cp .env.example .env             # y completar OPENAI_API_KEY
 | `python main.py "¿Y el último?" --thread demo-1` | Sigue la misma conversación |
 | `python main.py "Hola" --provider anthropic` | Usa otro proveedor sin tocar el `.env` |
 | `python run_demo.py` | Corre los 5 escenarios y regenera `traces/` |
-| `python -m pytest` | Corre los 43 tests (no necesita el `.env`) |
+| `python -m pytest` | Corre los 44 tests (no necesita el `.env`) |
 
 Variables del `.env`: `LLM_PROVIDER` (`openai` o `anthropic`), `OPENAI_API_KEY` / `OPENAI_MODEL`, `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL`, y opcionales `OPENAI_BASE_URL` (para DeepSeek u otro compatible), `LLM_MAX_TOKENS`, `LLM_TIMEOUT` y `LLM_TEMPERATURE`. Solo son obligatorias la key y el modelo del proveedor que uses.

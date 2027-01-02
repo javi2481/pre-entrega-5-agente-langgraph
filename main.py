@@ -21,7 +21,7 @@ from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.errors import GraphRecursionError
 
-from agent import RECURSION_LIMIT, build_graph, run_config
+from agent import RECURSION_LIMIT, build_graph, reparar_hilo, run_config
 from llm import PROVIDERS, build_model
 
 CHECKPOINT_DB = "checkpoints.db"
@@ -31,7 +31,9 @@ async def preguntar(pregunta: str, thread_id: str, provider: str | None) -> str:
     model = build_model(provider)
     async with AsyncSqliteSaver.from_conn_string(CHECKPOINT_DB) as memoria:
         graph = build_graph(model, checkpointer=memoria)
-        result = await graph.ainvoke({"messages": [HumanMessage(pregunta)]}, run_config(thread_id))
+        config = run_config(thread_id)
+        await reparar_hilo(graph, config)
+        result = await graph.ainvoke({"messages": [HumanMessage(pregunta)]}, config)
     return result["messages"][-1].content
 
 

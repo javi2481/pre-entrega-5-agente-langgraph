@@ -4,11 +4,15 @@ en un archivo SQLite temporal. Usan el LLM falso, sin API keys.
     python -m pytest
 """
 
-from langchain_core.messages import AIMessage, HumanMessage
+import pytest
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
+from langgraph.errors import GraphRecursionError
 
+import agent
+import main
 from agent import build_graph, run_config
-from tests.fakes import FakeChatModel
+from tests.fakes import FakeChatModel, tool_call
 
 
 def contenidos(mensajes):
@@ -57,3 +61,25 @@ async def test_la_memoria_sobrevive_a_cerrar_y_volver_a_abrir_la_base(tmp_path):
         await graph.ainvoke({"messages": [HumanMessage("¿Y el último?")]}, run_config("demo"))
 
     assert "El 102 tuvo 3 pedidos." in contenidos(segunda.calls[0])
+
+
+async def test_un_hilo_cortado_por_recursion_limit_se_repara_en_el_turno_siguiente(db_path, tmp_path, monkeypatch):
+    """Con un limite impar el corte cae justo despues del modelo: la ultima tool call queda
+    guardada sin su ToolMessage, y el proveedor rechazaria la pregunta siguiente."""
+    model = FakeChatModel(
+        responses=[tool_call("buscar_pedidos", f"c{i}", cliente_id=102) for i in range(2)] + [AIMessage("Hola")]
+    )
+    monkeypatch.setattr(agent, "RECURSION_LIMIT", 3)
+    monkeypatch.setattr(main, "CHECKPOINT_DB", str(tmp_path / "memoria.db"))
+    monkeypatch.setattr(main, "build_model", lambda provider: model)
+
+    with pytest.raises(GraphRecursionError):
+        await main.preguntar("pedidos del 102", "demo", None)
+    respuesta = await main.preguntar("hola", "demo", None)
+
+    assert respuesta == "Hola"
+    *_, pedido, resultado, pregunta = model.calls[-1]
+    assert pedido.tool_calls[0]["id"] == "c1"
+    assert isinstance(resultado, ToolMessage)
+    assert (resultado.tool_call_id, resultado.status) == ("c1", "error")
+    assert pregunta.content == "hola"
